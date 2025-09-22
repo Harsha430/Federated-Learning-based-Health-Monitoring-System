@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏥 Health Sensor Alpha - Advanced Medical AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0d1117;
+            --secondary-bg: #161b22;
+            --accent-primary: #ff6b35;
+            --accent-secondary: #f7931e;
+            --accent-success: #00d4aa;
+            --text-primary: #ffffff;
+            --text-secondary: #7d8590;
+            --glass-bg: rgba(255, 107, 53, 0.05);
+            --glass-border: rgba(255, 107, 53, 0.15);
+            --medical-glow: 0 0 25px rgba(255, 107, 53, 0.3);
+            --shadow-deep: 0 20px 60px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Medical Scanner Background */
+        .medical-scanner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background:
+                radial-gradient(circle at 25% 25%, rgba(255, 107, 53, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 75% 75%, rgba(0, 212, 170, 0.08) 0%, transparent 40%),
+                linear-gradient(135deg, var(--primary-bg) 0%, #0a0f14 50%, var(--primary-bg) 100%);
+        }
+
+        .pulse-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.05;
+            background-image:
+                linear-gradient(rgba(255, 107, 53, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 107, 53, 0.3) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes gridPulse {
+            0%, 100% { opacity: 0.05; transform: scale(1); }
+            50% { opacity: 0.15; transform: scale(1.02); }
+        }
+
+        .vital-signs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .heartbeat-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+            animation: heartbeat 3s ease-in-out infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scaleX(0) translateX(-100%); opacity: 0; }
+            10% { transform: scaleX(0.3) translateX(-50%); opacity: 0.7; }
+            50% { transform: scaleX(1) translateX(0%); opacity: 1; }
+            90% { transform: scaleX(0.3) translateX(50%); opacity: 0.7; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Status Indicator */
+        .status-monitor {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 1000;
+            box-shadow: var(--shadow-deep);
+            animation: statusFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes statusFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .status-pulse {
+            width: 1rem;
+            height: 1rem;
+            background: var(--accent-success);
+            border-radius: 50%;
+            animation: pulseGlow 2s ease-in-out infinite;
+            box-shadow: 0 0 15px var(--accent-success);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .device-title {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-primary), #ffffff, var(--accent-secondary));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: titleShimmer 3s ease-in-out infinite;
+            letter-spacing: -0.02em;
+            position: relative;
+        }
+
+        .device-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--accent-primary), transparent, var(--accent-secondary));
+            filter: blur(20px);
+            opacity: 0.2;
+            z-index: -1;
+        }
+
+        @keyframes titleShimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .device-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+        }
+
+        .device-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: var(--medical-glow);
+            animation: badgeGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes badgeGlow {
+            0% { box-shadow: 0 0 20px rgba(255, 107, 53, 0.3); }
+            100% { box-shadow: 0 0 30px rgba(255, 107, 53, 0.6); }
+        }
+
+        /* Main Card */
+        .medical-interface {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 2rem;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-deep);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .medical-interface::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.1), transparent);
+            transition: left 0.8s ease;
+        }
+
+        .medical-interface:hover::before {
+            left: 100%;
+        }
+
+        .medical-interface:hover {
+            transform: translateY(-10px);
+            box-shadow:
+                var(--shadow-deep),
+                0 0 50px rgba(255, 107, 53, 0.15);
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: var(--medical-glow);
+            animation: iconPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Training Center */
+        .training-center {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .neural-visualization {
+            position: absolute;
+            top: -2rem;
+            right: -2rem;
+            width: 150px;
+            height: 150px;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .neural-node {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            animation: neuralActivity 4s ease-in-out infinite;
+        }
+
+        @keyframes neuralActivity {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        .train-btn {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            padding: 1.5rem 3rem;
+            border-radius: 1.5rem;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-deep);
+        }
+
+        .train-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+            transition: all 0.6s ease;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+        }
+
+        .train-btn:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .train-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow:
+                var(--shadow-deep),
+                var(--medical-glow);
+        }
+
+        /* Activity Monitor */
+        .activity-monitor {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .activity-monitor::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .activity-monitor::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        .activity-monitor::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 4px;
+        }
+
+        .activity-entry {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+            animation: entrySlide 0.4s ease-out;
+        }
+
+        @keyframes entrySlide {
+            0% { opacity: 0; transform: translateX(-30px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        .activity-entry:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(8px);
+            border-color: var(--accent-primary);
+        }
+
+        .activity-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .activity-text {
+            flex: 1;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        /* Health Analysis Engine */
+        .health-analysis {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            backdrop-filter: blur(15px);
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        .health-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid var(--glass-border);
+            border-radius: 1rem;
+            padding: 1.25rem 1.5rem;
+            color: var(--text-primary);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.4s ease;
+            outline: none;
+        }
+
+        .health-input::placeholder {
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .health-input:focus {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 25px rgba(255, 107, 53, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .analyze-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-success), #00a085);
+            border: none;
+            padding: 1.5rem 2rem;
+            border-radius: 1.25rem;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: var(--shadow-deep);
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow:
+                var(--shadow-deep),
+                0 0 25px rgba(0, 212, 170, 0.4);
+        }
+
+        .analysis-result {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--accent-success), #00a085);
+            border-radius: 1.5rem;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            animation: resultReveal 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow:
+                var(--shadow-deep),
+                0 0 30px rgba(0, 212, 170, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @keyframes resultReveal {
+            0% { opacity: 0; transform: scale(0.7) rotateY(180deg); }
+            50% { transform: scale(1.1) rotateY(0deg); }
+            100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .device-title {
+                font-size: 2.2rem;
+            }
+
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .status-monitor {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 2rem;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.2), transparent);
+            animation: scanLine 2s infinite;
+        }
+
+        @keyframes scanLine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="medical-scanner"></div>
+    <div class="pulse-grid"></div>
+
+    <div class="vital-signs">
+        <div class="heartbeat-line" style="top: 20%; width: 60%; left: 20%; animation-delay: 0s;"></div>
+        <div class="heartbeat-line" style="top: 70%; width: 40%; right: 20%; animation-delay: 1.5s;"></div>
+    </div>
+
+    <div class="status-monitor">
+        <div class="status-pulse"></div>
+        <span>🏥 Medical AI Active</span>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="device-title">🏥 Health Sensor Alpha</h1>
+            <p class="device-subtitle">Advanced Medical Intelligence & Precision Health Analytics</p>
+            <div class="device-badge">
+                <i class="fas fa-user-md"></i>
+                <span>Primary Monitoring Device</span>
+            </div>
+        </header>
+
+        <div class="medical-interface">
+            <!-- ML Training Section -->
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h2 class="section-title">Neural Learning Center</h2>
+            </div>
+
+            <div class="neural-visualization">
+                <div class="neural-node" style="top: 20%; left: 20%; animation-delay: 0s;"></div>
+                <div class="neural-node" style="top: 20%; left: 80%; animation-delay: 0.5s;"></div>
+                <div class="neural-node" style="top: 80%; left: 50%; animation-delay: 1s;"></div>
+                <div class="neural-node" style="top: 50%; left: 10%; animation-delay: 1.5s;"></div>
+                <div class="neural-node" style="top: 50%; left: 90%; animation-delay: 2s;"></div>
+            </div>
+
+            <div class="training-center">
+                <form method="post" action="/train">
+                    <button type="submit" class="train-btn">
+                        <i class="fas fa-rocket"></i>
+                        Train Locally & Send Weights to Global Server
+                    </button>
+                </form>
+            </div>
+
+            <!-- Activity Monitor Section -->
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-activity"></i>
+                </div>
+                <h2 class="section-title">Real-Time Activity Monitor</h2>
+            </div>
+
+            <div class="activity-monitor">
+                {% if log %}
+                    {% for entry in log %}
+                        <div class="activity-entry">
+                            <div class="activity-icon">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                            <div class="activity-text">{{ entry }}</div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="activity-entry">
+                        <div class="activity-icon">
+                            <i class="fas fa-power-off"></i>
+                        </div>
+                        <div class="activity-text">🏥 Medical AI system initialized - Ready for health analysis...</div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Health Analysis Engine -->
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-stethoscope"></i>
+                </div>
+                <h2 class="section-title">Health Analysis Engine</h2>
+            </div>
+
+            <div class="health-analysis">
+                <form method="post" action="/predict">
+                    <div class="analysis-grid">
+                        <div class="input-container">
+                            <input name="blood_pressure" class="health-input" placeholder="🩸 Blood Pressure (mmHg)" required type="number" step="any">
+                        </div>
+                        <div class="input-container">
+                            <input name="sleep_quality" class="health-input" placeholder="😴 Sleep Quality Score (1-10)" required type="number" step="any" min="1" max="10">
+                        </div>
+                        <div class="input-container">
+                            <input name="headache" class="health-input" placeholder="🤕 Headache Frequency (0-5)" required type="number" step="any" min="0" max="5">
+                        </div>
+                        <div class="input-container">
+                            <input name="breathing_problem" class="health-input" placeholder="🫁 Respiratory Issues (0-5)" required type="number" step="any" min="0" max="5">
+                        </div>
+                        <div class="input-container">
+                            <input name="noise_level" class="health-input" placeholder="🔊 Environmental Noise (1-5)" required type="number" step="any" min="1" max="5">
+                        </div>
+                        <div class="input-container">
+                            <input name="academic_performance" class="health-input" placeholder="📚 Academic Performance (1-5)" required type="number" step="any" min="1" max="5">
+                        </div>
+                    </div>
+                    <button type="submit" class="analyze-btn">
+                        <i class="fas fa-diagnoses"></i>
+                        Generate Health Analysis
+                    </button>
+                </form>
+
+                {% if result %}
+                    <div class="analysis-result">
+                        <i class="fas fa-chart-bar"></i>
+                        {{ result }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced interactions
+        document.querySelectorAll('.train-btn, .analyze-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                // Medical scanner effect
+                const scanner = document.createElement('div');
+                scanner.className = 'loading';
+                scanner.style.cssText = `
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    pointer-events: none;
+                    border-radius: inherit;
+                `;
+
+                this.appendChild(scanner);
+                setTimeout(() => scanner.remove(), 2000);
+
+                // Ripple effect
+                const ripple = document.createElement('span');
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.height, rect.width) * 2;
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+
+                ripple.style.cssText = `
+                    position: absolute;
+                    width: ${size}px;
+                    height: ${size}px;
+                    left: ${x}px;
+                    top: ${y}px;
+                    background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+                    border-radius: 50%;
+                    transform: scale(0);
+                    animation: medicalRipple 0.8s ease-out;
+                    pointer-events: none;
+                `;
+
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 800);
+            });
+        });
+
+        // Auto-scroll activity monitor
+        const activityMonitor = document.querySelector('.activity-monitor');
+        if (activityMonitor) {
+            activityMonitor.scrollTop = activityMonitor.scrollHeight;
+        }
+
+        // Status updates
+        const statusTexts = [
+            '🏥 Medical AI Active',
+            '📊 Analyzing Vitals...',
+            '🧬 Processing Data',
+            '⚡ Neural Training',
+            '✅ System Healthy'
+        ];
+
+        let statusIndex = 0;
+        setInterval(() => {
+            const statusSpan = document.querySelector('.status-monitor span');
+            if (statusSpan) {
+                statusSpan.textContent = statusTexts[statusIndex];
+                statusIndex = (statusIndex + 1) % statusTexts.length;
+            }
+        }, 8000);
+
+        // Form enhancements
+        document.querySelectorAll('.health-input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-3px)';
+            });
+
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Auto-refresh
+        setTimeout(() => {
+            window.location.reload();
+        }, 22000);
+
+        // Add medical ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes medicalRipple {
+                0% {
+                    transform: scale(0);
+                    opacity: 1;
+                }
+                50% {
+                    transform: scale(0.5);
+                    opacity: 0.8;
+                }
+                100% {
+                    transform: scale(1);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
